@@ -2,13 +2,13 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/api-error';
-import { createMockApi } from '../api/mock/mock-api';
+import { createFakeApi } from '../test/fake-api';
 import { ROOMS, makeBooking } from '../test/fixtures';
 import { renderWithApi } from '../test/render';
 import { CancelDialog } from './CancelDialog';
 
 function setup() {
-  const api = createMockApi({
+  const api = createFakeApi({
     seed: { rooms: ROOMS, bookings: [] },
     delayMs: 0,
   });

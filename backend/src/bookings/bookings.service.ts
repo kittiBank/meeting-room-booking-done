@@ -18,11 +18,13 @@ import { ListBookingsQueryDto } from './dto/list-bookings.query.js';
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Creates a booking: start < end, room exists, no overlap (409) → returns the plain cancelCode once. */
   async create(dto: CreateBookingDto): Promise<CreatedBookingResponse> {
     const startTime = new Date(dto.startTime);
     const endTime = new Date(dto.endTime);
     if (startTime >= endTime) throw BookingErrors.invalidTimeRange();
 
+    // Only the hash is stored; the plain code is returned to the booker once
     const cancelCode = generateCancelCode();
     const cancelCodeHash = await hashCancelCode(cancelCode);
 
@@ -33,6 +35,7 @@ export class BookingsService {
         SELECT id FROM rooms WHERE id = ${dto.roomId} FOR UPDATE`;
       if (rooms.length === 0) throw BookingErrors.roomNotFound();
 
+      // Overlap rule: newStart < existingEnd AND newEnd > existingStart (back-to-back is OK)
       const conflict = await tx.booking.findFirst({
         where: {
           roomId: dto.roomId,
@@ -57,6 +60,7 @@ export class BookingsService {
 
     return { ...toBookingResponse(booking), cancelCode };
   }
+
   /** ACTIVE bookings that overlap the given Bangkok day, sorted by startTime. */
   async findByDate(query: ListBookingsQueryDto): Promise<BookingResponse[]> {
     const day = bangkokDayRange(query.date);
@@ -71,6 +75,7 @@ export class BookingsService {
     });
     return bookings.map(toBookingResponse);
   }
+
   /**
    * Soft-deletes a booking when the cancelCode matches.
    * The code is checked before the status, so without the code nobody learns

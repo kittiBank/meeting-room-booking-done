@@ -34,7 +34,7 @@
 | NF-03 | Prisma schema + migration + seed ห้อง | ตาม `docs/data-model.md` | [x] |
 | NF-04 | Response/Error format มาตรฐาน | ตาม `docs/api-spec.md` | [x] |
 | NF-05 | Unit test overlap | เคส: ทับบางส่วน, ครอบทั้งช่วง, อยู่ข้างใน, ต่อกันพอดี, คนละห้อง | [x] |
-| NF-06 | UI แสดง error จาก API | แสดงข้อความเมื่อ 400 / 403 / 404 / 409 (FE เสร็จกับ mock API — รอทดสอบกับ BE จริง) | [~] |
+| NF-06 | UI แสดง error จาก API | แสดงข้อความเมื่อ 400 / 403 / 404 / 409 (ทดสอบกับ BE จริงแล้ว: 409 conflict, 403 รหัสผิด) | [x] |
 
 ## Out of Scope (ตอนนี้)
 แก้ไขการจอง · จำกัดเวลาทำการ · ห้ามจองย้อนหลัง/ยกเลิกย้อนหลัง · Login / Auth · CRUD ห้อง

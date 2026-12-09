@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -138,5 +138,12 @@ describe('TimePicker', () => {
     expect(
       within(minutes()).getByRole('option', { name: /^10/ }),
     ).not.toHaveTextContent('ไม่ว่าง');
+  });
+
+  it('does not open when the value changes without focus (e.g. autofill)', () => {
+    render(<Harness />);
+    fireEvent.change(input(), { target: { value: '09:30' } });
+    expect(input()).toHaveValue('09:30');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

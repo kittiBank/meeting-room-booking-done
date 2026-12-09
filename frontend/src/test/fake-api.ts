@@ -1,6 +1,6 @@
-import { bangkokDayRange } from '../../lib/date';
-import { ApiError, ERROR_CODES } from '../api-error';
-import type { BookingApi } from '../booking-api';
+import { bangkokDayRange } from '../lib/date';
+import { ApiError, ERROR_CODES } from '../api/api-error';
+import type { BookingApi } from '../api/booking-api';
 import type {
   ApiErrorDetail,
   Booking,
@@ -8,20 +8,20 @@ import type {
   CreateBookingInput,
   CreatedBooking,
   Room,
-} from '../types';
+} from '../api/types';
 
-/** Mock keeps the plain code (BE stores a hash) — never exposed via getBookings. */
-export interface MockBookingRecord extends Booking {
+/** Fake keeps the plain code (BE stores a hash) — never exposed via getBookings. */
+export interface FakeBookingRecord extends Booking {
   cancelCode: string;
 }
 
-export interface MockSeed {
+export interface FakeSeed {
   rooms: Room[];
-  bookings: MockBookingRecord[];
+  bookings: FakeBookingRecord[];
 }
 
-export interface MockApiOptions {
-  seed: MockSeed;
+export interface FakeApiOptions {
+  seed: FakeSeed;
   /** Simulated network latency */
   delayMs?: number;
 }
@@ -30,10 +30,10 @@ export interface MockApiOptions {
  * In-memory implementation of the API contract (docs/api-spec.md),
  * including BE rules: validation, overlap (409), cancel code (403), soft delete.
  */
-export function createMockApi({
+export function createFakeApi({
   seed,
   delayMs = 300,
-}: MockApiOptions): BookingApi {
+}: FakeApiOptions): BookingApi {
   const rooms = structuredClone(seed.rooms);
   const bookings = structuredClone(seed.bookings);
   let nextId = Math.max(0, ...bookings.map((b) => b.id)) + 1;
@@ -83,7 +83,7 @@ export function createMockApi({
             'ห้องนี้ถูกจองแล้วในช่วงเวลาดังกล่าว',
           );
         }
-        const record: MockBookingRecord = {
+        const record: FakeBookingRecord = {
           id: nextId++,
           roomId: input.roomId,
           bookerName: input.bookerName.trim(),
@@ -128,7 +128,7 @@ export function createMockApi({
 function toPublic({
   cancelCode: _omit,
   ...booking
-}: MockBookingRecord): Booking {
+}: FakeBookingRecord): Booking {
   return booking;
 }
 

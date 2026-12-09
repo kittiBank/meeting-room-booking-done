@@ -17,7 +17,6 @@ describe('getErrorMessage', () => {
     ['ROOM_NOT_FOUND', 404],
     ['BOOKING_NOT_FOUND', 404],
     ['INTERNAL_ERROR', 500],
-    ['NETWORK_ERROR', 0],
   ])('falls back to a generic message for %s', (code, status) => {
     expect(getErrorMessage(new ApiError(status, code, 'x'))).toBe(
       GENERIC_ERROR_MESSAGE,
@@ -32,5 +31,11 @@ describe('getErrorMessage', () => {
 
   it('handles non-ApiError values', () => {
     expect(getErrorMessage(new Error('boom'))).toBe(GENERIC_ERROR_MESSAGE);
+  });
+
+  it('explains when the server cannot be reached', () => {
+    expect(getErrorMessage(ApiError.network())).toBe(
+      'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบว่า Backend ทำงานอยู่ แล้วลองใหม่',
+    );
   });
 });

@@ -12,6 +12,7 @@ const ROOMS = [
   { name: 'Training Room', capacity: 20 },
 ];
 
+// Idempotent: upsert by unique room name, so re-running the seed is safe
 async function main(): Promise<void> {
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),

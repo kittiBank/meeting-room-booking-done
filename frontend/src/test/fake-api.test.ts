@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { BookingApi } from '../booking-api';
-import { createMockApi } from './mock-api';
+import type { BookingApi } from '../api/booking-api';
+import { createFakeApi } from './fake-api';
 
 const ROOMS = [
   { id: 1, name: 'Room A', capacity: 4 },
@@ -11,11 +11,11 @@ const ROOMS = [
 const at = (hhmm: string, date = '2026-12-09') =>
   new Date(`${date}T${hhmm}:00.000+07:00`).toISOString();
 
-describe('createMockApi', () => {
+describe('createFakeApi', () => {
   let api: BookingApi;
 
   beforeEach(async () => {
-    api = createMockApi({ seed: { rooms: ROOMS, bookings: [] }, delayMs: 0 });
+    api = createFakeApi({ seed: { rooms: ROOMS, bookings: [] }, delayMs: 0 });
     await api.createBooking({
       roomId: 1,
       bookerName: 'Existing',

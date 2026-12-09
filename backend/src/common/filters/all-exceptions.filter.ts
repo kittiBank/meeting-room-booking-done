@@ -14,6 +14,7 @@ import { VALIDATION_MESSAGE } from '../pipes/validation-exception.factory.js';
 const INTERNAL_MESSAGE = 'เกิดข้อผิดพลาดภายในระบบ';
 const NOT_FOUND_MESSAGE = 'ไม่พบสิ่งที่ร้องขอ';
 
+/** Renders every error in the api-spec format; anything unexpected → 500 INTERNAL_ERROR (logged). */
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);

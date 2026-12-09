@@ -18,6 +18,7 @@ function toDetails(errors: ValidationError[], parentPath = ''): ErrorDetail[] {
   });
 }
 
+/** class-validator errors → 400 VALIDATION_ERROR with one detail per failed field. */
 export function validationExceptionFactory(
   errors: ValidationError[],
 ): AppException {

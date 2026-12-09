@@ -6,7 +6,7 @@ import type {
   Room,
 } from './types';
 
-/** Contract shared by the HTTP client and the in-memory mock. */
+/** Contract implemented by the HTTP client (and the in-memory fake in tests). */
 export interface BookingApi {
   getRooms(): Promise<Room[]>;
   getBookings(query: BookingQuery): Promise<Booking[]>;

@@ -2,6 +2,7 @@ import { HttpStatus } from '@nestjs/common';
 import { AppException } from '../common/errors/app.exception.js';
 import { VALIDATION_MESSAGE } from '../common/pipes/validation-exception.factory.js';
 
+/** Business-rule errors — codes and messages follow docs/api-spec.md. */
 export const BookingErrors = {
   invalidTimeRange: (): AppException =>
     new AppException(
