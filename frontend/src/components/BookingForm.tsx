@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { ApiError, ERROR_CODES } from '../api/api-error';
 import type { CreatedBooking, Room } from '../api/types';
-import { useCreateBooking } from '../hooks/queries';
+import { useBookings, useCreateBooking } from '../hooks/queries';
 import { bangkokToUtcIso } from '../lib/date';
+import { addMinutesToTime, minutesIntoDay } from '../lib/date-ui';
+import { normalizeTime, toMinutes } from '../lib/time';
 import { getErrorMessage } from '../lib/error-messages';
 import {
   BOOKER_NAME_MAX,
@@ -11,6 +13,18 @@ import {
   validateBookingForm,
 } from '../lib/validate-booking-form';
 import { Field } from './Field';
+import { TimePicker } from './TimePicker';
+import { Alert } from './ui/Alert';
+import { Button } from './ui/Button';
+import { cn } from './ui/cn';
+import { controlClass, selectClass } from './ui/styles';
+
+const DURATIONS = [
+  { minutes: 30, label: '30 นาที' },
+  { minutes: 60, label: '1 ชม.' },
+  { minutes: 90, label: '1.5 ชม.' },
+  { minutes: 120, label: '2 ชม.' },
+];
 
 interface BookingFormProps {
   rooms: Room[];
@@ -45,6 +59,27 @@ export function BookingForm({
   const [errors, setErrors] = useState<BookingFormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const createBooking = useCreateBooking();
+
+  // existing bookings of the chosen room/day → mark busy slots in the pickers
+  const roomId = Number(values.roomId) || undefined;
+  const sameRoom = useBookings(
+    { date: values.date, roomId },
+    { enabled: roomId !== undefined && Boolean(values.date) },
+  );
+  const busySpans = (roomId ? (sameRoom.data ?? []) : []).map((b) => ({
+    start: minutesIntoDay(b.startTime, values.date),
+    end: minutesIntoDay(b.endTime, values.date),
+  }));
+  const validStart = normalizeTime(values.startTime) ?? undefined;
+  const isStartBusy = (t: string) => {
+    const m = toMinutes(t);
+    return busySpans.some((s) => m >= s.start && m < s.end);
+  };
+  const isEndBusy = (t: string) => {
+    const end = toMinutes(t);
+    const start = validStart ? toMinutes(validStart) : end - 1;
+    return busySpans.some((s) => start < s.end && end > s.start);
+  };
 
   const update = (field: keyof BookingFormValues, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
@@ -82,26 +117,26 @@ export function BookingForm({
     );
   };
 
+  const durationEnd = (minutes: number) =>
+    addMinutesToTime(validStart ?? '', minutes);
+
   return (
-    <form className="booking-form" onSubmit={handleSubmit} noValidate>
-      {formError && (
-        <div className="alert alert-error" role="alert">
-          {formError}
-        </div>
-      )}
+    <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+      {formError && <Alert tone="error">{formError}</Alert>}
 
       <Field id="booking-room" label="ห้อง" error={errors.roomId}>
         {(a11y) => (
           <select
             {...a11y}
+            className={selectClass}
             value={values.roomId}
             onChange={(e) => update('roomId', e.target.value)}
           >
-            <option value="">— เลือกห้อง —</option>
+            <option value="">เลือกห้อง</option>
             {rooms.map((room) => (
               <option key={room.id} value={room.id}>
                 {room.name}
-                {room.capacity ? ` (${room.capacity} คน)` : ''}
+                {room.capacity ? ` · ${room.capacity} คน` : ''}
               </option>
             ))}
           </select>
@@ -112,8 +147,10 @@ export function BookingForm({
         {(a11y) => (
           <input
             {...a11y}
+            className={controlClass}
             type="text"
             autoComplete="name"
+            placeholder="เช่น สมชาย ใจดี"
             maxLength={BOOKER_NAME_MAX + 20}
             value={values.bookerName}
             onChange={(e) => update('bookerName', e.target.value)}
@@ -125,6 +162,7 @@ export function BookingForm({
         {(a11y) => (
           <input
             {...a11y}
+            className={cn(controlClass, 'tabular-nums')}
             type="date"
             value={values.date}
             onChange={(e) => update('date', e.target.value)}
@@ -132,39 +170,79 @@ export function BookingForm({
         )}
       </Field>
 
-      <div className="field-row">
-        <Field id="booking-start" label="เวลาเริ่ม" error={errors.startTime}>
-          {(a11y) => (
-            <input
-              {...a11y}
-              type="time"
-              step={60}
-              value={values.startTime}
-              onChange={(e) => update('startTime', e.target.value)}
-            />
-          )}
-        </Field>
-        <Field id="booking-end" label="เวลาสิ้นสุด" error={errors.endTime}>
-          {(a11y) => (
-            <input
-              {...a11y}
-              type="time"
-              step={60}
-              value={values.endTime}
-              onChange={(e) => update('endTime', e.target.value)}
-            />
-          )}
-        </Field>
-      </div>
-      <p className="hint">เวลาประเทศไทย (UTC+7)</p>
+      <div className="flex flex-col gap-2">
+        <div className="flex items-start gap-3">
+          <Field id="booking-start" label="เวลาเริ่ม" error={errors.startTime}>
+            {(a11y) => (
+              <TimePicker
+                {...a11y}
+                value={values.startTime}
+                isBusy={isStartBusy}
+                onChange={(v) => update('startTime', v)}
+              />
+            )}
+          </Field>
+          <span
+            aria-hidden="true"
+            className="mt-[34px] text-stone-300 select-none"
+          >
+            –
+          </span>
+          <Field id="booking-end" label="เวลาสิ้นสุด" error={errors.endTime}>
+            {(a11y) => (
+              <TimePicker
+                {...a11y}
+                value={values.endTime}
+                after={validStart}
+                align="end"
+                isBusy={isEndBusy}
+                onChange={(v) => update('endTime', v)}
+              />
+            )}
+          </Field>
+        </div>
 
-      <button
-        type="submit"
-        className="btn btn-primary"
-        disabled={createBooking.isPending}
-      >
-        {createBooking.isPending ? 'กำลังจอง…' : 'จองห้อง'}
-      </button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-[13px] text-stone-500">ระยะเวลา</span>
+          {DURATIONS.map(({ minutes, label }) => {
+            const end = durationEnd(minutes);
+            const active = end !== null && end === values.endTime;
+            return (
+              <button
+                key={minutes}
+                type="button"
+                disabled={end === null}
+                aria-pressed={active}
+                onClick={() => end && update('endTime', end)}
+                className={cn(
+                  'h-7 cursor-pointer rounded-md px-2.5 text-[13px] font-medium tabular-nums transition-colors',
+                  'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent-600',
+                  'disabled:cursor-not-allowed disabled:opacity-40',
+                  active
+                    ? 'bg-stone-900 text-white'
+                    : 'bg-stone-900/5 text-stone-700 hover:bg-stone-900/10',
+                )}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mt-1 flex flex-col gap-2">
+        <Button
+          type="submit"
+          variant="primary"
+          className="w-full"
+          disabled={createBooking.isPending}
+        >
+          {createBooking.isPending ? 'กำลังจอง…' : 'จองห้อง'}
+        </Button>
+        <p className="text-center text-xs text-stone-500">
+          เวลาประเทศไทย (UTC+7)
+        </p>
+      </div>
     </form>
   );
 }

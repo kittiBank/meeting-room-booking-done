@@ -19,11 +19,12 @@ export function useRooms() {
   });
 }
 
-export function useBookings(query: BookingQuery) {
+export function useBookings(query: BookingQuery, { enabled = true } = {}) {
   const api = useApi();
   return useQuery({
     queryKey: queryKeys.bookings(query),
     queryFn: () => api.getBookings(query),
+    enabled,
   });
 }
 

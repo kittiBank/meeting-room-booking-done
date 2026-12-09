@@ -49,4 +49,16 @@ describe('validateBookingForm', () => {
         .endTime,
     ).toBeDefined();
   });
+
+  it('rejects times that are not HH:mm', () => {
+    const errors = validateBookingForm({
+      roomId: '1',
+      bookerName: 'Bank',
+      date: '2026-12-09',
+      startTime: '9am',
+      endTime: '25:00',
+    });
+    expect(errors.startTime).toBe('รูปแบบเวลาไม่ถูกต้อง (เช่น 09:30)');
+    expect(errors.endTime).toBe('รูปแบบเวลาไม่ถูกต้อง (เช่น 09:30)');
+  });
 });
