@@ -69,3 +69,7 @@ pnpm build
 - [`docs/api-spec.md`](docs/api-spec.md) — endpoints, request/response, error codes
 - [`docs/data-model.md`](docs/data-model.md) — Prisma schema
 - [`frontend/README.md`](frontend/README.md), [`backend/README.md`](backend/README.md)
+
+## Screen shot
+<img width="800" height="500" alt="image" src="https://github.com/user-attachments/assets/fb5cd601-cb0a-48be-9114-ae73cedba45b" />
+
