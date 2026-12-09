@@ -1,9 +1,9 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/api-error';
 import { createMockApi } from '../api/mock/mock-api';
-import { ROOMS } from '../test/fixtures';
+import { ROOMS, at } from '../test/fixtures';
 import { renderWithApi } from '../test/render';
 import { BookingForm } from './BookingForm';
 
@@ -131,5 +131,66 @@ describe('BookingForm', () => {
     await user.click(screen.getByRole('button', { name: 'จองห้อง' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('เกิดข้อผิดพลาด');
+  });
+
+  it('duration shortcuts set the end time from the start time', async () => {
+    const { user } = setup();
+    const chip = screen.getByRole('button', { name: '1 ชม.' });
+    expect(chip).toBeDisabled(); // no start time yet
+
+    await fill(user, { start: '09:30' });
+    await user.click(screen.getByRole('button', { name: '1 ชม.' }));
+
+    expect(screen.getByLabelText('เวลาสิ้นสุด')).toHaveValue('10:30');
+    expect(screen.getByRole('button', { name: '1 ชม.' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('marks time slots already booked in the chosen room as ไม่ว่าง', async () => {
+    const api = createMockApi({
+      seed: {
+        rooms: ROOMS,
+        bookings: [
+          {
+            id: 1,
+            roomId: 1,
+            bookerName: 'Fon',
+            startTime: at('10:00'),
+            endTime: at('11:00'),
+            status: 'ACTIVE',
+            cancelledAt: null,
+            createdAt: at('08:00'),
+            cancelCode: 'ABCD-EFGH',
+          },
+        ],
+      },
+      delayMs: 0,
+    });
+    const user = userEvent.setup();
+    renderWithApi(
+      <BookingForm
+        rooms={ROOMS}
+        defaultDate="2026-12-09"
+        onCreated={vi.fn()}
+      />,
+      api,
+    );
+    await user.selectOptions(screen.getByLabelText('ห้อง'), '1');
+    await user.click(screen.getByLabelText('เวลาเริ่ม'));
+    const hourList = screen.getByRole('listbox', { name: 'ชั่วโมง' });
+    const minuteList = screen.getByRole('listbox', { name: 'นาที' });
+
+    await user.click(within(hourList).getByRole('option', { name: '10' }));
+    expect(
+      await within(minuteList).findByRole('option', { name: /^50.*ไม่ว่าง/ }),
+    ).toBeInTheDocument();
+
+    // back-to-back is allowed: 11:00 is free
+    await user.click(within(hourList).getByRole('option', { name: '11' }));
+    expect(
+      within(minuteList).getByRole('option', { name: /^00/ }),
+    ).not.toHaveTextContent('ไม่ว่าง');
   });
 });

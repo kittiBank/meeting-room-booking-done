@@ -1,3 +1,5 @@
+import { isValidTime } from './time';
+
 export interface BookingFormValues {
   roomId: string;
   bookerName: string;
@@ -26,10 +28,13 @@ export function validateBookingForm(
     errors.bookerName = `ชื่อผู้จองต้องไม่เกิน ${BOOKER_NAME_MAX} ตัวอักษร`;
   }
   if (!values.date) errors.date = 'กรุณาเลือกวันที่';
+  const TIME_FORMAT_ERROR = 'รูปแบบเวลาไม่ถูกต้อง (เช่น 09:30)';
   if (!values.startTime) errors.startTime = 'กรุณาเลือกเวลาเริ่ม';
+  else if (!isValidTime(values.startTime)) errors.startTime = TIME_FORMAT_ERROR;
   if (!values.endTime) errors.endTime = 'กรุณาเลือกเวลาสิ้นสุด';
+  else if (!isValidTime(values.endTime)) errors.endTime = TIME_FORMAT_ERROR;
   // HH:mm strings compare correctly lexicographically
-  else if (values.startTime && values.startTime >= values.endTime) {
+  else if (!errors.startTime && values.startTime >= values.endTime) {
     errors.endTime = 'เวลาสิ้นสุดต้องมากกว่าเวลาเริ่ม';
   }
   return errors;

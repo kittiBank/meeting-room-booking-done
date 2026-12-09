@@ -56,7 +56,7 @@ describe('CancelDialog', () => {
       new ApiError(403, 'INVALID_CANCEL_CODE', 'x'),
     );
 
-    await user.type(screen.getByLabelText('รหัสยกเลิก'), 'WRONG');
+    await user.type(screen.getByLabelText('รหัสยกเลิก'), 'WRON-GXXX');
     await user.click(screen.getByRole('button', { name: 'ยืนยันยกเลิก' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -83,5 +83,28 @@ describe('CancelDialog', () => {
     const { onClose, user } = setup();
     await user.click(screen.getByRole('button', { name: 'ปิด' }));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('formats the code while typing and shows progress', async () => {
+    const { user } = setup();
+    const input = screen.getByLabelText('รหัสยกเลิก');
+    await user.type(input, 'k7q2m9');
+    expect(input).toHaveValue('K7Q2-M9');
+    expect(screen.getByText('6/8')).toBeInTheDocument();
+  });
+
+  it('rejects an incomplete code without calling the API', async () => {
+    const { api, user } = setup();
+    const spy = vi.spyOn(api, 'cancelBooking');
+    await user.type(screen.getByLabelText('รหัสยกเลิก'), 'K7Q2M');
+    await user.click(screen.getByRole('button', { name: 'ยืนยันยกเลิก' }));
+    expect(
+      screen.getByText('รหัสยกเลิกต้องมี 8 ตัวอักษร (เช่น K7Q2-M9XA)'),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('รหัสยกเลิก')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+    expect(spy).not.toHaveBeenCalled();
   });
 });
