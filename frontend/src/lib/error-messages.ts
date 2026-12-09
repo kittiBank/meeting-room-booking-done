@@ -6,9 +6,11 @@ const MESSAGES: Record<string, string> = {
   [ERROR_CODES.BOOKING_CONFLICT]: 'ห้องนี้ถูกจองแล้วในช่วงเวลาดังกล่าว',
   [ERROR_CODES.INVALID_CANCEL_CODE]: 'รหัสยกเลิกไม่ถูกต้อง',
   [ERROR_CODES.BOOKING_ALREADY_CANCELLED]: 'การจองนี้ถูกยกเลิกไปแล้ว',
+  [ERROR_CODES.NETWORK_ERROR]:
+    'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบว่า Backend ทำงานอยู่ แล้วลองใหม่',
 };
 
-/** User-facing Thai message for any thrown value. 404/500/network → generic. */
+/** User-facing Thai message for any thrown value. 404/500 → generic. */
 export function getErrorMessage(error: unknown): string {
   if (!(error instanceof ApiError)) return GENERIC_ERROR_MESSAGE;
   if (error.code === ERROR_CODES.VALIDATION_ERROR) return error.message;

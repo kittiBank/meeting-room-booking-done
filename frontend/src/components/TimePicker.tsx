@@ -168,7 +168,8 @@ export function TimePicker({
         onClick={() => setOpen(true)}
         onChange={(e) => {
           onChange(e.target.value);
-          setOpen(true);
+          // only while the user is in the field (not on autofill / scripted changes)
+          if (document.activeElement === e.target) setOpen(true);
         }}
         onKeyDown={handleKeyDown}
         onBlur={() => {

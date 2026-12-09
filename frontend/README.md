@@ -11,21 +11,20 @@ npm run lint           # oxlint
 npm run build          # tsc -b + vite build
 ```
 
-## Mock vs real API
-| env | ค่า | ผล |
-|---|---|---|
-| `VITE_USE_MOCK` | `true` (default) | ใช้ in-memory mock (`src/api/mock/`) — ไม่ต้องรัน BE, ข้อมูลรีเซ็ตเมื่อ reload |
-| `VITE_USE_MOCK` | `false` | เรียก BE จริงที่ `VITE_API_URL` (default `/api`, Vite proxy → `VITE_PROXY_TARGET`) |
+## API
+FE เรียก BE จริงเสมอที่ `VITE_API_URL` (default `/api`) — Vite proxy `/api` → `VITE_PROXY_TARGET` (default `http://localhost:3000`) ทั้ง `dev` และ `preview`
 
-ข้อมูลตัวอย่างใน mock (การจองของวันนี้) ยกเลิกได้ด้วยรหัส `DEMO-1234`
+รัน BE ก่อน: `cd ../backend && npm run start:dev` (Postgres จาก `docker compose up -d`) · API docs: http://localhost:3000/api/docs
+
+Tests ใช้ in-memory fake (`src/test/fake-api.ts`) ที่ทำตาม contract เดียวกัน — ไม่ต้องรัน BE
 
 ## Structure
 ```
 src/
-├── api/          # types, ApiError, BookingApi contract, http-api, mock/ (in-memory + seed), ApiProvider
+├── api/          # types, ApiError, BookingApi contract, http-api, ApiProvider
 ├── hooks/        # TanStack Query hooks (useRooms, useBookings, useCreateBooking, useCancelBooking)
 ├── lib/          # date (Bangkok ↔ UTC), form validation, error → Thai message
 ├── components/   # BookingForm, BookingList, BookingFilters, CancelDialog, CancelCodeNotice, Field
-├── test/         # setup, render helper, fixtures
+├── test/         # setup, render helper, fixtures, fake-api (in-memory BookingApi for tests)
 └── App.tsx
 ```

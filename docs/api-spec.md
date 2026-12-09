@@ -2,6 +2,8 @@
 
 Base URL: `/api` · JSON ทั้งหมด · เวลาเป็น ISO 8601 UTC (เช่น `2026-12-09T02:00:00.000Z`)
 
+> **Swagger UI:** `http://localhost:3000/api/docs` · OpenAPI JSON: `/api/docs-json` (ไม่เปิดเมื่อ `NODE_ENV=production`) — โค้ดอยู่ที่ `backend/src/swagger/`
+
 ## Endpoints
 
 | Method | Path | คำอธิบาย |

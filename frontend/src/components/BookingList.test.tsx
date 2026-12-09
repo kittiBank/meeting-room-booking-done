@@ -2,14 +2,14 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/api-error';
-import { createMockApi } from '../api/mock/mock-api';
+import { createFakeApi } from '../test/fake-api';
 import { ROOMS, at, makeBooking } from '../test/fixtures';
 import { renderWithApi } from '../test/render';
 import { BookingList } from './BookingList';
 
 describe('BookingList', () => {
   it('shows bookings of the date with room name and Bangkok times, sorted', async () => {
-    const api = createMockApi({
+    const api = createFakeApi({
       seed: { rooms: ROOMS, bookings: [] },
       delayMs: 0,
     });
@@ -49,7 +49,7 @@ describe('BookingList', () => {
   });
 
   it('shows an empty state', async () => {
-    const api = createMockApi({
+    const api = createFakeApi({
       seed: { rooms: ROOMS, bookings: [] },
       delayMs: 0,
     });
@@ -61,7 +61,7 @@ describe('BookingList', () => {
   });
 
   it('shows an error state with retry', async () => {
-    const api = createMockApi({
+    const api = createFakeApi({
       seed: { rooms: ROOMS, bookings: [] },
       delayMs: 0,
     });
@@ -77,7 +77,7 @@ describe('BookingList', () => {
   });
 
   it('calls onCancel with the booking when the cancel button is clicked', async () => {
-    const api = createMockApi({
+    const api = createFakeApi({
       seed: { rooms: ROOMS, bookings: [] },
       delayMs: 0,
     });

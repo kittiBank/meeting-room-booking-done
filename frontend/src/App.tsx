@@ -13,12 +13,7 @@ import { formatBangkokTime, formatThaiDate, todayInBangkok } from './lib/date';
 import { formatThaiWeekday } from './lib/date-ui';
 import { getErrorMessage } from './lib/error-messages';
 
-interface AppProps {
-  /** Shows a "mock data" badge + demo cancel code hint */
-  mockHint?: string;
-}
-
-export function App({ mockHint }: AppProps) {
+export function App() {
   const [date, setDate] = useState(() => todayInBangkok());
   const [roomFilter, setRoomFilter] = useState<number | undefined>();
   const [created, setCreated] = useState<CreatedBooking | null>(null);
@@ -50,15 +45,6 @@ export function App({ mockHint }: AppProps) {
           <h1 className="text-[15px] font-semibold tracking-tight">
             จองห้องประชุม
           </h1>
-          {mockHint && (
-            <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-amber-300/70 bg-amber-50 px-2.5 py-0.5 text-xs text-amber-800">
-              <span className="size-1.5 rounded-full bg-amber-500" />
-              <span>
-                <span className="font-medium">Mock data</span>
-                <span className="hidden sm:inline"> · {mockHint}</span>
-              </span>
-            </span>
-          )}
         </div>
       </header>
 

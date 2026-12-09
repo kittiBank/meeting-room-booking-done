@@ -2,13 +2,13 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/api-error';
-import { createMockApi } from '../api/mock/mock-api';
+import { createFakeApi } from '../test/fake-api';
 import { ROOMS, at } from '../test/fixtures';
 import { renderWithApi } from '../test/render';
 import { BookingForm } from './BookingForm';
 
 function setup() {
-  const api = createMockApi({
+  const api = createFakeApi({
     seed: { rooms: ROOMS, bookings: [] },
     delayMs: 0,
   });
@@ -149,7 +149,7 @@ describe('BookingForm', () => {
   });
 
   it('marks time slots already booked in the chosen room as ไม่ว่าง', async () => {
-    const api = createMockApi({
+    const api = createFakeApi({
       seed: {
         rooms: ROOMS,
         bookings: [

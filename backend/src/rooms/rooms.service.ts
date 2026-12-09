@@ -6,6 +6,7 @@ import { RoomResponse } from './room.types.js';
 export class RoomsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** All seeded rooms, ordered by id. */
   findAll(): Promise<RoomResponse[]> {
     return this.prisma.room.findMany({
       select: { id: true, name: true, capacity: true },

@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from './App';
-import { createMockApi } from './api/mock/mock-api';
+import { createFakeApi } from './test/fake-api';
 import { todayInBangkok } from './lib/date';
 import { ROOMS } from './test/fixtures';
 import { renderWithApi } from './test/render';
@@ -25,7 +25,7 @@ async function book(
 
 describe('App flow (mock API)', () => {
   it('book → listed → conflict → cancel with code → gone → re-book', async () => {
-    const api = createMockApi({
+    const api = createFakeApi({
       seed: { rooms: ROOMS, bookings: [] },
       delayMs: 0,
     });

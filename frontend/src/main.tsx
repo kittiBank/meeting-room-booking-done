@@ -2,8 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ApiProvider } from './api/ApiProvider';
-import { USE_MOCK, createApi } from './api';
-import { DEMO_CANCEL_CODE } from './api/mock/seed';
+import { createApi } from './api';
 import { App } from './App';
 import './index.css';
 
@@ -20,11 +19,7 @@ createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <ApiProvider api={createApi()}>
-        <App
-          mockHint={
-            USE_MOCK ? `รหัสยกเลิกของข้อมูลตัวอย่าง: ${DEMO_CANCEL_CODE}` : undefined
-          }
-        />
+        <App />
       </ApiProvider>
     </QueryClientProvider>
   </StrictMode>,

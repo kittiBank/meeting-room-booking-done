@@ -3,7 +3,7 @@
 เริ่มได้หลัง BE Phase 2 (รู้ response format แล้ว) · ติ๊ก `[x]` เมื่อเสร็จ + อัปเดต `docs/Requirement.md`
 
 > **สถานะ:** Phase 0–4 ทำเสร็จโดยใช้ **mock API** (in-memory, `src/api/mock/`) ที่ทำตาม contract ใน `docs/api-spec.md`
-> สลับไป BE จริงด้วย `VITE_USE_MOCK=false` ใน `frontend/.env` — เหลือ Phase 5 (ทดสอบกับ BE จริง)
+> เชื่อม BE จริงแล้ว — ลบ mock ออกจากแอป (ย้าย in-memory fake ไปใช้เฉพาะใน tests: `src/test/fake-api.ts`)
 
 ## Phase 0 — Setup (NF-01)
 - [x] `npm create vite` (React + TS) + TypeScript strict + oxlint/Prettier (ใช้ oxlint ตาม template + ให้ตรงกับ BE)
@@ -43,7 +43,8 @@
 - [x] test: แสดง error แต่ละ status
 
 ## Phase 5 — Wrap-up
-- [ ] ทดสอบ flow จริงกับ BE: จอง → เห็นในรายการ → จองซ้ำ → เห็น error → ยกเลิกด้วยรหัส → หายจากรายการ → จองช่วงเดิมได้ (flow เดียวกันผ่านแล้วกับ mock: `src/App.test.tsx`)
+- [x] ทดสอบ flow จริงกับ BE (DB test): จอง → เห็นในรายการ → จองซ้ำ → 409 → ยกเลิกด้วยรหัสผิด → 403 → รหัสถูก → หายจากรายการ → จองช่วงเดิมได้
+- [x] แอปใช้ BE จริงเท่านั้น (ลบ mock, ข้อมูลตัวอย่าง, `VITE_USE_MOCK`), proxy `/api` ทั้ง `dev` และ `preview`; ต่อ BE ไม่ได้ → แสดง "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้"
 - [x] test + lint ผ่านทั้งหมด
 
 ## Phase 6 — UI/UX polish (Tailwind)
@@ -53,7 +54,7 @@
 - [x] Date navigation: ก่อนหน้า / ถัดไป / วันนี้, ชื่อวันภาษาไทย
 - [x] Form: ปุ่มลัดระยะเวลา (30 นาที / 1 / 1.5 / 2 ชม.) ตั้งเวลาสิ้นสุดจากเวลาเริ่ม
 - [x] การ์ดรหัสยกเลิกแบบตั๋ว, dialog ยกเลิกแสดงสรุปการจอง, skeleton loading, empty state
-- [x] การจองที่ผ่านไปแล้วแสดงเป็นสีจาง
+- [x] ข้อมูลในตารางรายการจองแสดงเป็นสีดำทุกแถว (รวมการจองที่ผ่านไปแล้ว)
 - [x] Time picker แทน `<input type="time">`: คอลัมน์ ชม. (00–23) + นาที (ทีละ 10: 00/10/…/50), พิมพ์เองได้ (`930` → `09:30`), ↑↓ ทีละ 10 นาที, Esc ปิด
   - เวลาสิ้นสุด: ชม./นาทีที่ไม่เกินเวลาเริ่มถูก disable + แสดงระยะเวลา; นาทีที่ห้องนั้นถูกจองแล้วมีจุดแดง "ไม่ว่าง" (ยังเลือกได้ — BE ตัดสิน)
   - validate รูปแบบเวลา HH:mm ฝั่ง FE

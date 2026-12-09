@@ -13,7 +13,7 @@ interface BookingListProps {
   roomId?: number;
   rooms: Room[];
   onCancel: (booking: Booking) => void;
-  /** Current instant; enables the "now" marker and dims past bookings. */
+  /** Current instant; enables the "now" marker on the timeline. */
   now?: Date;
 }
 
@@ -50,8 +50,6 @@ export function BookingList({
   const roomName = (id: number) =>
     rooms.find((r) => r.id === id)?.name ?? `ห้อง #${id}`;
   const isToday = now !== undefined && bangkokDateOf(now) === date;
-  const isPast = (b: Booking) =>
-    now !== undefined && new Date(b.endTime).getTime() <= now.getTime();
 
   return (
     <div className="flex flex-col gap-6">
@@ -110,10 +108,7 @@ export function BookingList({
               {data.map((booking) => (
                 <tr
                   key={booking.id}
-                  className={cn(
-                    'group transition-colors hover:bg-stone-50',
-                    isPast(booking) && 'text-stone-400',
-                  )}
+                  className="text-stone-700 transition-colors hover:bg-stone-50"
                 >
                   <td className="border-b border-stone-100 py-3 pr-4 font-mono text-[13px] font-medium whitespace-nowrap tabular-nums">
                     {formatRange(booking, date)}
